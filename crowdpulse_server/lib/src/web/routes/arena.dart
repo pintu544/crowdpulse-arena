@@ -80,7 +80,7 @@ class ArenaRoute extends Route {
         final choice = data['choice'] as int? ?? -1;
         r.answers[name] = choice;
         r.scores.putIfAbsent(name, () => 0);
-        if (choice == r.correct) {
+        if (choice >= 0 && choice == r.correct) {
           final secs = DateTime.now().difference(r.launched!).inSeconds;
           r.scores[name] = r.scores[name]! + max(100, 1000 - secs * 50);
         }
@@ -112,13 +112,17 @@ button{background:#7c5cff;color:#fff;cursor:pointer}.card{background:#171d33;pad
 <input id=code placeholder="ROOM CODE" style=text-transform:uppercase><button onclick=join()>Join</button>
 <div id=room></div></div>
 <div class=card id=host style=display:none><h3>Host: launch question</h3>
+<p>1-tap presets:</p><button onclick=preset(0)>🧊 Icebreakers</button><button onclick=preset(1)>💻 Tech quiz</button><button onclick=preset(2)>📊 Pulse check</button><br>
 <input id=q size=40 placeholder=Question><br><input id=o1 placeholder="Option 1"><input id=o2 placeholder="Option 2"><input id=o3 placeholder="Option 3"><input id=o4 placeholder="Option 4">
-<select id=correct><option value=0>Correct: 1</option><option value=1>Correct: 2</option><option value=2>Correct: 3</option><option value=3>Correct: 4</option></select>
+<select id=correct><option value=-1>No correct (pulse)</option><option value=0>Correct: 1</option><option value=1>Correct: 2</option><option value=2>Correct: 3</option><option value=3>Correct: 4</option></select>
 <button onclick=launch()>Launch</button><button onclick=reveal()>Reveal</button></div>
 <div class=card><h3>Mood pulse</h3><button onclick=mood('🔥')>🔥</button><button onclick=mood('😀')>😀</button><button onclick=mood('🤔')>🤔</button><button onclick=mood('😴')>😴</button>
 <div id=live></div></div><div class=card><h3>Leaderboard</h3><div id=board></div></div>
 <script>
 let S=null;const $=id=>document.getElementById(id);
+const PRESETS=[['Best way to start a hackathon day?',['Coffee first','Team huddle','Code immediately','Music + vibes'],0],['Which language powers Serverpod?',['Python','Dart','Go','Rust'],1],['How is the room energy right now?',['🔥 On fire','😀 Good','🤔 Thinking','😴 Low'],-1]];
+function preset(i){let p=PRESETS[i];$('q').value=p[0];p[1].forEach((o,j)=>$('o'+(j+1)).value=o);$('correct').value=p[2]}
+let _qc=new URLSearchParams(location.search).get('code');if(_qc)$('code').value=_qc.toUpperCase();
 async function api(b){let r=await fetch('/api/arena',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});S=await r.json();render()}
 async function create(){await api({action:'create',name:$('name').value||'Host'});$('host').style.display='block'}
 async function join(){await api({action:'join',name:$('name').value||'Guest',code:$('code').value})}
@@ -128,7 +132,7 @@ async function mood(m){if(S)await api({action:'mood',name:$('name').value||'Gues
 async function answer(i){await api({action:'answer',name:$('name').value||'Guest',code:S.code,choice:i})}
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function render(){if(!S||S.error){$('live').textContent=S?S.error:'';return}
-$('room').innerHTML='Room <span class=code>'+S.code+'</span> · '+S.status+' · host '+esc(S.host);
+if(window._qrCode!==S.code){window._qrCode=S.code;let joinUrl=location.origin+location.pathname+'?code='+encodeURIComponent(S.code);$('room').innerHTML='Room <span class=code>'+esc(S.code)+'</span> · host '+esc(S.host)+'<br><img alt="Scan to join" width=180 height=180 style="background:#fff;padding:8px;border-radius:12px;margin-top:10px" src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data='+encodeURIComponent(joinUrl)+'"><br>Scan to join · <a style=color:#ffd166 href="'+esc(joinUrl)+'">'+esc(joinUrl)+'</a>'}
 let total=Math.max(1,S.answered);
 $('live').innerHTML=(S.question?'<h3>'+esc(S.question)+'</h3>':'<p>Waiting for host question…</p>')+
 S.options.map((o,i)=>'<button class=opt onclick=answer('+i+')>'+esc(o)+(S.correct==i?' ✅':'')+'</button><div class=bar><i style=width:'+(100*S.tally[i]/total)+'%></i></div>'+S.tally[i]+' votes').join('');
