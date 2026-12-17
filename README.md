@@ -38,7 +38,7 @@ Real run against the deployed app (not a mock):
 | join + mood 🔥 | 200 |
 | host launch "Red Planet?" | 200, status `live` |
 | Chetan answers Mars (correct) | 200, **950 pts** |
-| Pintu answers Venus | 200, 0 pts, tally `[1,1,0,0]` |
+| the maintainer answers Venus | 200, 0 pts, tally `[1,1,0,0]` |
 | duplicate answer | **400** `already answered` |
 | reveal | 200, status `revealed`, correct index exposed only now |
 | non-host launch attempt | **403** `host only` |
@@ -72,4 +72,4 @@ scloud launch --project crowdpulse-arena
 
 ## Team
 
-Tech Bro — Pintu Kumar + Chetan Vilas Sawale (LightHouse, team of 2).
+Tech Bro — the maintainer + Chetan Vilas Sawale (LightHouse, team of 2).

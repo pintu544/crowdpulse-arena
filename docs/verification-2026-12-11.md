@@ -6,12 +6,12 @@ Method: scripted HTTP calls from the build VM against the production deployment.
 | Step | HTTP | Latency | Evidence |
 |---|---|---|---|
 | GET / | 200 | 1.57s | title "CrowdPulse Arena" |
-| create (Pintu) | 200 | 1485ms | code `MPEF5`, status `lobby` |
+| create (the maintainer) | 200 | 1485ms | code `MPEF5`, status `lobby` |
 | join (Chetan) | 200 | 1451ms | 2 participants |
 | mood 🔥 (Chetan) | 200 | 1404ms | mood stored |
 | launch (host) | 200 | 1317ms | status `live`, tally `[0,0,0,0]`, correct withheld (`-1`) |
 | answer Mars (Chetan, correct) | 200 | 1322ms | score **950** (= 1000 − 50×1s), tally `[0,1,0,0]` |
-| answer Venus (Pintu) | 200 | 1417ms | score 0, tally `[1,1,0,0]` |
+| answer Venus (the maintainer) | 200 | 1417ms | score 0, tally `[1,1,0,0]` |
 | duplicate answer (Chetan) | **400** | — | `already answered` |
 | reveal (host) | 200 | 970ms | status `revealed`, correct index now exposed |
 | launch attempt (non-host) | **403** | — | `host only` |
