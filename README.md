@@ -14,7 +14,9 @@ Built for **LightHouse Hackathon Challenge 01 — "Here, Together"**.
 2. On a second phone/tab, enter a different name + the code, **Join**.
 3. Host fills a question + 4 options, picks the correct one, **Launch**.
 4. Everyone taps an answer; watch tally bars, mood pulse and leaderboard move.
-5. Host hits **Reveal** — correct answer is marked, scores are final for that round.
+5. Host hits **Reveal** or lets the timer expire — correct answer is marked.
+6. Use **📺 Projector view** on a second screen; finish with **End game** and
+   download JSON or CSV results.
 
 ## Features
 
@@ -25,6 +27,16 @@ Built for **LightHouse Hackathon Challenge 01 — "Here, Together"**.
 - **Live tally bars + answered count** per option, updated every second.
 - **Mood pulse** — 🔥 😀 🤔 😴 per participant, shown next to their name on the leaderboard.
 - **Leaderboard** sorted by score, re-rendered on every state change.
+- **Timed questions** — host can choose no timer or 10/20/30 seconds; the
+  server reveals on expiry and rejects late answers.
+- **Reaction bursts** — 🔥 👏 😮 ❤️ 🎉 reactions are counted per room and
+  briefly animate on player and projector screens.
+- **Projector view** — `?display=1&code=XXXXX` shows the room code, QR,
+  question, tally, leaderboard, and reactions without player or host controls.
+- **End-game podium and export** — host can end the room to show the top three
+  and download current room results as JSON or CSV.
+- **Room cleanup** — idle rooms expire after 2 hours; ended rooms expire after
+  30 minutes, swept when a room is created or fetched.
 - **XSS-safe rendering** — all user text is escaped before insertion.
 
 ## Verified live (11 Dec 2026)
@@ -48,7 +60,7 @@ Full log: [`docs/verification-2026-12-11.md`](docs/verification-2026-12-11.md)
 ## How it works
 
 - **Backend:** Dart + [Serverpod](https://serverpod.dev), deployed on **Serverpod Cloud** (`scloud launch --project crowdpulse-arena`).
-- **API:** one route, `POST /api/arena` with `{action: create|join|mood|launch|answer|reveal, …}` and `GET /api/arena?code=XXXXX` for state. Every response returns the full room state; the correct answer index is withheld (`-1`) until reveal.
+- **API:** one route, `POST /api/arena` with `{action: create|join|mood|launch|answer|reveal|react|end, …}` and `GET /api/arena?code=XXXXX` for state. Every response returns the full room state; the correct answer index is withheld (`-1`) until reveal or end game.
 - **Frontend:** a single self-contained page served by the Serverpod web route — no build step, works on any phone browser.
 - **Live updates:** 1-second polling of room state.
 
@@ -57,7 +69,8 @@ Full log: [`docs/verification-2026-12-11.md`](docs/verification-2026-12-11.md)
 - Rooms are **in-memory** on the server — a restart/redeploy clears active rooms. Fine for a live session, not a persistent record.
 - Host check is **name-based** (no accounts/auth yet) — anyone who knows the host's exact name could impersonate host controls. Acceptable for a friendly room, not for high-stakes quizzes.
 - Live updates are **polling (1s)**, not WebSocket streams — a deliberate simplicity trade-off; measured API latency from our VM was ~1.0–1.5s per call.
-- No Flutter app yet; the web route is the client. The generated Serverpod client package is in the repo for a future Flutter build.
+- The client is **web-only**; there is no Flutter app yet. The generated Serverpod client package is in the repo for a future Flutter build.
+- Result downloads reflect the room's current in-memory state and are generated in the browser; there is no persisted results service.
 
 ## Run / deploy
 
